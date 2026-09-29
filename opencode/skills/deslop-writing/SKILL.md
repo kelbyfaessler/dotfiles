@@ -18,6 +18,7 @@ Edit text to remove AI patterns and add human voice.
 
 Removing patterns is half the job. Sterile, voiceless writing is just as obvious.
 
+- **Clarify.** Optimize for your reader and their ease of understanding your intent. An example is simplified technical english asd ste100.
 - **Have opinions.** React to facts instead of neutrally listing pros and cons.
 - **Vary rhythm.** Short sentences. Then longer ones that take their time. Mix it up.
 - **Acknowledge complexity.** "Impressive but also kind of unsettling" beats "impressive."
