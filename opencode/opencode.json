@@ -12,9 +12,10 @@
         "external_directory": {
             "~/.config/cardforcoin-local/**": "allow",
             "~/.local/share/cardforcoin-local/**": "allow",
-            "~/work/cardforcoin/**": "allow",
-            "~/work/cardforcoin-worktrees/**": "allow",
-            "~/.config/opencode/skills/**": "allow"
+            "~/.config/opencode/**": "allow",
+            "~/.dotfiles/**": "allow",
+            "~/work": "allow",
+            "~/work/**": "allow"
         }
     },
     "plugin": [
