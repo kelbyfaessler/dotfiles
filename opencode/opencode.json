@@ -43,10 +43,20 @@
                 "scope": "search:read.public search:read.private search:read.mpim search:read.im search:read.users channels:history groups:history mpim:history im:history chat:write"
             }
         },
+        // Figma only accepts allowlisted OAuth clients, so this borrows Claude Code's
+        // registered client. The credentials are per machine: ~/.zshrc_local, and on
+        // the VM also ~/.config/opencode/service.env. Claude Code's callback path is
+        // /callback.
         "Figma": {
             "enabled": false,
             "type": "remote",
-            "url": "https://mcp.figma.com/mcp"
+            "url": "https://mcp.figma.com/mcp",
+            "oauth": {
+                "clientId": "{env:FIGMA_MCP_CLIENT_ID}",
+                "clientSecret": "{env:FIGMA_MCP_CLIENT_SECRET}",
+                "scope": "mcp:connect",
+                "redirectUri": "http://localhost:19876/callback"
+            }
         },
         "mobile-mcp": {
             "type": "local",
