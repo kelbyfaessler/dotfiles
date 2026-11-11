@@ -18,10 +18,6 @@
             "~/work/**": "allow"
         }
     },
-    "plugin": [
-        "opencode-claude-auth@2.2.1",
-        "@datadog/opencode-plugin"
-    ],
     "lsp": {
         "java": {
             "disabled": true,
@@ -40,7 +36,10 @@
             "oauth": {
                 "clientId": "{env:SLACK_MCP_CLIENT_ID}",
                 "clientSecret": "{env:SLACK_MCP_CLIENT_SECRET}",
-                "scope": "search:read.public search:read.private search:read.mpim search:read.im search:read.users channels:history groups:history mpim:history im:history chat:write"
+                "scope": "search:read.public search:read.private search:read.mpim search:read.im search:read.users channels:history groups:history mpim:history im:history chat:write",
+                // The Slack app only accepts this exact URI, which was OpenCode 1's
+                // default. OpenCode 2 otherwise picks a random port and /callback.
+                "redirectUri": "http://127.0.0.1:19876/mcp/oauth/callback"
             }
         },
         // Figma only accepts allowlisted OAuth clients, so this borrows Claude Code's
