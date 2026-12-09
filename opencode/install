@@ -21,9 +21,16 @@ link() {
 
 mkdir -p "$target_dir/skills"
 
-for name in opencode.json package.json bun.lock; do
+for name in opencode.json package.json; do
   link "$opencode_dir/$name" "$target_dir/$name"
 done
+
+# bun.lock is copied, not linked: bun replaces the lockfile when it writes it,
+# which would turn a symlink into a detached regular file. After changing
+# package.json, run `bun install` in ~/.config/opencode and copy bun.lock back
+# into this directory.
+rm -f "$target_dir/bun.lock"
+cp "$opencode_dir/bun.lock" "$target_dir/bun.lock"
 
 for source in "$opencode_dir"/skills/*/; do
   source=${source%/}
@@ -33,7 +40,9 @@ done
 # Plugin dependencies declared in package.json. OpenCode installs them itself
 # on startup when bun is available; this makes a fresh machine ready beforehand.
 if command -v bun >/dev/null 2>&1; then
-  (cd "$target_dir" && bun install --frozen-lockfile)
+  if ! (cd "$target_dir" && bun install --frozen-lockfile); then
+    printf 'Warning: opencode/bun.lock is out of date with package.json; see the note above the bun.lock copy in %s.\n' "${BASH_SOURCE[0]}" >&2
+  fi
 else
   printf 'Note: bun not found; OpenCode will install plugin dependencies on first start.\n' >&2
 fi
