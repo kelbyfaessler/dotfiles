@@ -47,17 +47,17 @@ cd -
 # install neovim
 # sudo dnf install -y neovim python3-neovim
 # npm install -g neovim
-# install neovim from source so it doesnt get auto-upgraded by dnf (breaking my config)
-mkdir -p ~/sandbox
-cd ~/sandbox
-git clone https://github.com/neovim/neovim.git 
-# install prereqs before building
-sudo dnf -y install ninja-build cmake gcc make unzip gettext curl
-# checkout neovim 0.9.5 (commit I know works with my config)
-git checkout 8744ee8
-make CMAKE_BUILD_TYPE=RelWithDebInfo
-sudo make install
-cd -
+# install neovim 0.9.5 (the version I know works with my config) from the official
+# prebuilt release, so it doesnt get auto-upgraded by dnf (breaking my config).
+# (building 0.9.5 from source no longer works: its bundled deps fail with CMake 4
+# and current luarocks.)
+nvim_dir="$HOME/.local/opt/nvim-0.9.5"
+rm -rf "$nvim_dir" && mkdir -p "$nvim_dir" ~/.local/bin
+curl -fsSL https://github.com/neovim/neovim/releases/download/v0.9.5/nvim-linux64.tar.gz |
+  tar xz -C "$nvim_dir" --strip-components=1
+ln -sfn "$nvim_dir/bin/nvim" ~/.local/bin/nvim
+# unzip is needed by mason to install language servers
+sudo dnf -y install unzip
 # set git editor to neovim
 git config --global core.editor "nvim"
 
@@ -136,11 +136,10 @@ gsettings set org.gnome.desktop.wm.keybindings switch-applications "['<Super>Tab
 gsettings set org.gnome.desktop.wm.keybindings switch-applications-backward "['<Shift><Super>Tab']"
 gsettings set org.gnome.desktop.wm.keybindings switch-windows "['<Alt>Tab']"
 gsettings set org.gnome.desktop.wm.keybindings switch-windows-backward "['<Shift><Alt>Tab']"
-gsettings set org.gnome.mutter experimental-features "['scale-monitor-framebuffer']"
 # To enable tap-to-click on touchpad
 gsettings set org.gnome.desktop.peripherals.touchpad tap-to-click true
 # dock favorites
-gsettings set org.gnome.shell favorite-apps "['google-chrome.desktop', 'org.gnome.Terminal.desktop', 'code.desktop', 'org.gnome.Nautilus.desktop']"
+gsettings set org.gnome.shell favorite-apps "['google-chrome.desktop', 'org.gnome.Ptyxis.desktop', 'code.desktop', 'org.gnome.Nautilus.desktop']"
 
-# gnome terminal middle mouse button pasting (now off by default)
+# middle mouse button pasting (now off by default)
 gsettings set org.gnome.desktop.interface gtk-enable-primary-paste true
