@@ -18,13 +18,8 @@ echo SHELL: $SHELL
 # install g++ (needed for treesitter compilations)
 sudo dnf -y install gcc-c++
 
-# install rust and cargo
+# install rust and cargo (~/.cargo/bin is added to PATH in .zshenv)
 sudo dnf -y install rust cargo
-# add cargo to PATH to be able to run locally compiled binaries
-echo 'export PATH='$HOME/.cargo/bin':$PATH' >>~/.zshrc_local
-
-# also add .local to PATH
-echo 'export PATH='$HOME/.local/bin':$PATH' >>~/.zshrc_local
 
 # install fnm for managing node versions
 curl -fsSL https://fnm.vercel.app/install | bash -s -- --install-dir "$HOME/.fnm" --skip-shell
@@ -34,8 +29,9 @@ echo 'export PATH='$HOME/.fnm':$PATH' >>~/.zshrc_local
 echo 'eval "`fnm env`"' >>~/.zshrc_local
 source ~/.zshrc_local
 
-# install node
-fnm install 18.7.0
+# install node (latest LTS) and make it the default
+fnm install --lts
+fnm default lts-latest
 
 # install recommended nerd font for powerlevel10k
 # for more info, see:
@@ -87,6 +83,28 @@ sudo dnf -y install code
 
 sudo dnf -y install tree
 
+# google chrome (the rpm also adds Google's repo for updates); make it the default browser
+sudo dnf -y install https://dl.google.com/linux/direct/google-chrome-stable_current_x86_64.rpm
+xdg-settings set default-web-browser google-chrome.desktop
+
+# github cli
+sudo dnf config-manager addrepo --from-repofile=https://cli.github.com/packages/rpm/gh-cli.repo
+sudo dnf -y install gh
+
+# glow (terminal markdown viewer) from charm's repo
+sudo rpm --import https://repo.charm.sh/yum/gpg.key
+sudo sh -c 'echo -e "[charm]\nname=Charm\nbaseurl=https://repo.charm.sh/yum/\nenabled=1\ngpgcheck=1\ngpgkey=https://repo.charm.sh/yum/gpg.key" > /etc/yum.repos.d/charm.repo'
+sudo dnf -y install glow
+
+# postgres client (psql)
+sudo dnf -y install postgresql
+
+# docker engine with buildx and compose plugins (log out and back in for the group to apply)
+sudo dnf config-manager addrepo --from-repofile=https://download.docker.com/linux/fedora/docker-ce.repo
+sudo dnf -y install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+sudo systemctl enable --now docker
+sudo usermod -aG docker "$USER"
+
 # install dependencies for pyenv to build python
 sudo dnf -y install make
 sudo dnf -y install gcc
@@ -101,7 +119,7 @@ sudo dnf -y install tk-devel
 sudo dnf -y install libffi-devel
 sudo dnf -y install xz-devel
 
-# install dependencies that might be needed by poetry to compile/install project dependencies
+# headers needed to build python packages with C extensions (e.g. psycopg)
 sudo dnf -y install python3-devel
 sudo dnf -y install postgresql-devel
 
@@ -111,48 +129,18 @@ sudo dnf -y install wl-clipboard
 # stylua formatter for lua code (e.g. neovim config)
 cargo install stylua
 
-# install alacritty
-mkdir -p ~/sandbox
-cd ~/sandbox
-git clone https://github.com/alacritty/alacritty.git
-cd alacritty
-sudo dnf -y install cmake freetype-devel fontconfig-devel libxcb-devel libxkbcommon-devel g++
-# Force support for only Wayland
-cargo build --release --no-default-features --features=wayland
-# desktop entry
-sudo cp target/release/alacritty /usr/local/bin
-sudo cp extra/logo/alacritty-term.svg /usr/share/pixmaps/Alacritty.svg
-sudo desktop-file-install extra/linux/Alacritty.desktop
-sudo update-desktop-database
-cd -
-
-# make alacritty default terminal emulator
-# gsettings set org.gnome.desktop.default-applications.terminal exec /usr/local/bin/alacritty 
-# gsettings set org.gnome.desktop.default-applications.terminal exec-arg "--working-directory"
-
-# to list all apps available via flatpak in fedora by default:
-# flatpak remote-ls --app $REMOTE
-# https://fedoramagazine.org/comparison-of-fedora-flatpaks-and-flathub-remotes/
-
-# install screenshot app via cmd line instead of software app:
-flatpak install -y org.gnome.Screenshot
-# install meld diff app via cmd line instead of software app:
-flatpak install -y org.gnome.Meld
-# install postman
-flatpak install -y com.getpostman.Postman
-
 # set desired fedora settings here instead of via gnome settings app
 gsettings set org.gnome.settings-daemon.plugins.color night-light-enabled true
 gsettings set org.gnome.desktop.interface enable-hot-corners false
-gsettings set org.gnome.desktop.wm.keybindings switch-applications ['<Super>Tab']
-gsettings set org.gnome.desktop.wm.keybindings switch-applications-backward ['<Shift><Super>Tab']
-gsettings set org.gnome.desktop.wm.keybindings switch-windows ['<Alt>Tab']
-gsettings set org.gnome.desktop.wm.keybindings switch-windows-backward ['<Shift><Alt>Tab']
-gsettings set org.gnome.mutter experimental-features ['scale-monitor-framebuffer']
+gsettings set org.gnome.desktop.wm.keybindings switch-applications "['<Super>Tab']"
+gsettings set org.gnome.desktop.wm.keybindings switch-applications-backward "['<Shift><Super>Tab']"
+gsettings set org.gnome.desktop.wm.keybindings switch-windows "['<Alt>Tab']"
+gsettings set org.gnome.desktop.wm.keybindings switch-windows-backward "['<Shift><Alt>Tab']"
+gsettings set org.gnome.mutter experimental-features "['scale-monitor-framebuffer']"
 # To enable tap-to-click on touchpad
 gsettings set org.gnome.desktop.peripherals.touchpad tap-to-click true
-# For intel 12th gen CPU, to remove conflict with ambient light sensor and enable backlight brightness buttons
-sudo grubby --update-kernel=ALL --args="module_blacklist=hid_sensor_hub"
+# dock favorites
+gsettings set org.gnome.shell favorite-apps "['google-chrome.desktop', 'org.gnome.Terminal.desktop', 'code.desktop', 'org.gnome.Nautilus.desktop']"
 
 # gnome terminal middle mouse button pasting (now off by default)
 gsettings set org.gnome.desktop.interface gtk-enable-primary-paste true

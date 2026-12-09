@@ -16,6 +16,8 @@ path_prepend "$HOME/.local/bin"
 path_prepend "$HOME/.opencode/bin"
 # bun
 path_prepend "$HOME/.bun/bin"
+# cargo-installed binaries (e.g. stylua)
+path_prepend "$HOME/.cargo/bin"
 # pyenv
 export PYENV_ROOT="$HOME/.pyenv"
 path_prepend "$PYENV_ROOT/bin"
