@@ -27,9 +27,11 @@ curl -fLo ~/.local/bin/T3-Code-x86_64.AppImage \
   https://github.com/pingdotgg/t3code/releases/latest/download/T3-Code-x86_64.AppImage
 chmod +x ~/.local/bin/T3-Code-x86_64.AppImage
 ln -sfn T3-Code-x86_64.AppImage ~/.local/bin/t3code
+# the top-level t3code.png in the AppImage is a symlink, so extract the real file
 icon_dir=$(mktemp -d)
-(cd "$icon_dir" && ~/.local/bin/T3-Code-x86_64.AppImage --appimage-extract t3code.png >/dev/null &&
-  cp squashfs-root/t3code.png ~/.local/share/icons/t3code.png)
+icon_path=usr/share/icons/hicolor/512x512/apps/t3code.png
+(cd "$icon_dir" && ~/.local/bin/T3-Code-x86_64.AppImage --appimage-extract "$icon_path" >/dev/null &&
+  cp "squashfs-root/$icon_path" ~/.local/share/icons/t3code.png)
 rm -rf "$icon_dir"
 cat >~/.local/share/applications/t3code.desktop <<EOF
 [Desktop Entry]
