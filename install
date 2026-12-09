@@ -29,5 +29,20 @@ ln -s ~/.dotfiles/lazygit/config.yml ~/.config/lazygit/config.yml
 git config --global --add --bool push.autoSetupRemote true
 git config --global alias.undo 'reset --soft HEAD^'
 
-# OpenCode skills
+# Claude Code (installs to ~/.local/bin, which .zshenv puts on PATH)
+curl -fsSL https://claude.ai/install.sh | bash
+
+# bun (used by OpenCode for plugin dependencies). SHELL=sh stops the installer
+# from appending to ~/.zshrc, which is a symlink into this repo; .zshenv adds
+# ~/.bun/bin to PATH instead.
+curl -fsSL https://bun.sh/install | SHELL=sh bash
+export PATH="$HOME/.bun/bin:$PATH"
+
+# OpenCode binary (PATH handled by .zshenv)
+curl -fsSL https://opencode.ai/install | bash -s -- --no-modify-path
+
+# OpenCode config and skills
 "$HOME/.dotfiles/opencode/install"
+
+# pyenv (PATH in .zshenv, init in .zshrc; build deps come from the platform script)
+curl -fsSL https://pyenv.run | bash

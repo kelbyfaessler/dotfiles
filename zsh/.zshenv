@@ -14,5 +14,10 @@ path_prepend() {
 path_prepend "$HOME/.local/bin"
 # opencode
 path_prepend "$HOME/.opencode/bin"
+# bun
+path_prepend "$HOME/.bun/bin"
+# pyenv
+export PYENV_ROOT="$HOME/.pyenv"
+path_prepend "$PYENV_ROOT/bin"
 
 unset -f path_prepend

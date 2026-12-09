@@ -24,6 +24,9 @@ HISTSIZE=50000
 SAVEHIST=50000
 setopt SHARE_HISTORY HIST_IGNORE_DUPS
 
+# pyenv (PYENV_ROOT and PATH are set in .zshenv)
+command -v pyenv >/dev/null && eval "$(pyenv init - zsh)"
+
 # ================
 # Aliases
 # ================
