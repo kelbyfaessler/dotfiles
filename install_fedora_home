@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# Optional apps for a personal Fedora machine. Run after ./install and ./install_fedora.
+
+# 1password (enable "Start at login" in its settings to autostart it)
+sudo rpm --import https://downloads.1password.com/linux/keys/1password.asc
+sudo sh -c 'echo -e "[1password]\nname=1Password Stable Channel\nbaseurl=https://downloads.1password.com/linux/rpm/stable/\$basearch\nenabled=1\ngpgcheck=1\nrepo_gpgcheck=1\ngpgkey=\"https://downloads.1password.com/linux/keys/1password.asc\"" > /etc/yum.repos.d/1password.repo'
+sudo dnf -y install 1password
+
+# zoom
+sudo dnf -y install https://zoom.us/client/latest/zoom_x86_64.rpm
+
+# planetscale cli (latest release rpm from github)
+pscale_rpm=$(curl -fsSL https://api.github.com/repos/planetscale/cli/releases/latest |
+  grep -o 'https://[^"]*_linux_amd64\.rpm' | head -n 1)
+sudo dnf -y install "$pscale_rpm"
+
+# meld diff app
+# to list all apps available via flatpak in fedora by default:
+# flatpak remote-ls --app $REMOTE
+# https://fedoramagazine.org/comparison-of-fedora-flatpaks-and-flathub-remotes/
+flatpak install -y org.gnome.Meld
+
+# t3 code (AppImage in ~/.local/bin, with a desktop entry and dock icon)
+sudo dnf -y install fuse-libs
+mkdir -p ~/.local/bin ~/.local/share/applications ~/.local/share/icons
+curl -fLo ~/.local/bin/T3-Code-x86_64.AppImage \
+  https://github.com/pingdotgg/t3code/releases/latest/download/T3-Code-x86_64.AppImage
+chmod +x ~/.local/bin/T3-Code-x86_64.AppImage
+ln -sfn T3-Code-x86_64.AppImage ~/.local/bin/t3code
+icon_dir=$(mktemp -d)
+(cd "$icon_dir" && ~/.local/bin/T3-Code-x86_64.AppImage --appimage-extract t3code.png >/dev/null &&
+  cp squashfs-root/t3code.png ~/.local/share/icons/t3code.png)
+rm -rf "$icon_dir"
+cat >~/.local/share/applications/t3code.desktop <<EOF
+[Desktop Entry]
+Name=T3 Code
+Comment=Desktop app for coding agents
+Exec=$HOME/.local/bin/t3code %U
+Icon=t3code
+Terminal=false
+Type=Application
+StartupWMClass=com.t3tools.T3Code
+MimeType=x-scheme-handler/t3code;
+Categories=Development;
+EOF
+update-desktop-database ~/.local/share/applications
+favorites=$(gsettings get org.gnome.shell favorite-apps)
+case $favorites in
+  *t3code.desktop*) ;;
+  *) gsettings set org.gnome.shell favorite-apps "${favorites%]}, 't3code.desktop']" ;;
+esac
+
+# TODO: herdr (installed by hand into ~/.local/bin; add its installer here)
+
+# For intel 12th gen CPU, to remove conflict with ambient light sensor and enable backlight brightness buttons
+sudo grubby --update-kernel=ALL --args="module_blacklist=hid_sensor_hub"

@@ -7,33 +7,21 @@ cd ~/.dotfiles
 ./install
 ```
 
+`./install` runs on every machine: it links configs (nvim, zsh, lazygit, OpenCode)
+and installs Claude Code, bun, OpenCode, and pyenv.
+
 Then, install other software with platform-specific install scripts e.g. 
-- fedora: `./install_fedora`
+- fedora: `./install_fedora` (core tools and apps for any Fedora machine)
+- fedora, personal machine: `./install_fedora_home` (optional apps: 1Password, Zoom,
+  PlanetScale CLI, Meld, T3 Code), run after `./install_fedora`
 - debian/ubuntu: `./install_debian`
 
-## Install OpenCode skills
+## OpenCode config and skills
 
-Run `./install` to install the universal skills from `opencode/skills/`. To install
-just those skills, run:
-
-```bash
-./opencode/install-skills
-```
-
-To enable the company-specific CFC skills on a machine, run:
-
-```bash
-./opencode/install-skills cfc
-```
-
-The CFC skills live in `opencode/optional-skills/cfc/`. The default installation
-does not install optional groups. To add another optional group, put its skill
-directories under `opencode/optional-skills/<group>/` and pass that group name to
-`install-skills`.
-
-Both commands create symlinks in `~/.config/opencode/skills/`, so edits through
-that directory update the files in dotfiles. You can rerun the commands to refresh
-symlinks. The installer refuses to overwrite existing local files or directories.
+`./install` runs `./opencode/install`, which symlinks `opencode.json`, the plugin
+`package.json`/`bun.lock`, and every skill in `opencode/skills/` into
+`~/.config/opencode/`. Edits through that directory update the files in dotfiles.
+You can rerun it to refresh symlinks; it refuses to overwrite existing local files.
 
 Quit and restart OpenCode after installing skills to load them.
 
@@ -58,15 +46,6 @@ Neovim Config:
     - fzf implmentation in c (faster): https://github.com/nvim-telescope/telescope-fzf-native.nvim
     - treesitter customization in kickstart.nvim
     - try some custom start page themes from https://github.com/goolord/alpha-nvim/discussions/16
-
-POETRY NOW DEPRECATED
-~~Poetry setup on linux:
-- Have installed poetry previously using they're official install script via curl. Pipx is an alternative to try and see if it handles pyenv better.
-- I like to configure poetry to install dependencies in a venv in each project locally. To configure this:
-    - `ll ~/.config/pypoetry` this probably won't exist initially
-    - `poetry config --list` (virtualenvs.in-project probably false)
-    - `poetry config virtualenvs.in-project true`
-    - `poetry config --list` (virtualenvs.in-project should be true)
 
 Reasons I picked `fnm` for node version manager:
 - It's faster than nvm (2x to 40x) and nvm is bash based/a bash alias
