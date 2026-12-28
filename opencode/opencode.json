@@ -52,6 +52,11 @@
             "url": "https://mcp.exa.ai/mcp",
             "enabled": true
         },
+        "axiom": {
+            "type": "remote",
+            "url": "https://mcp.axiom.co/mcp",
+            "enabled": true
+        },
         "linear": {
             "type": "remote",
             "url": "https://mcp.linear.app/mcp",
